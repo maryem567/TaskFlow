@@ -23,9 +23,10 @@
     <div class="mb-6">
 
       <app-task-form
-        [task]="selectedTask()"
-        (taskSubmit)="onTaskSubmit($event)"
-      />
+  [task]="selectedTask()"
+  [isSaving]="isSavingTask()"
+  (taskSubmit)="onTaskSubmit($event)"
+/>
 
       <button
         type="button"

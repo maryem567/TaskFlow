@@ -35,6 +35,8 @@ import { TaskList } from '../task-list/task-list';
 export class ProjectCard {
 
   project = input.required<Project>();
+  isSavingTask = input(false);
+  taskSaveSuccess = input(false);
 
   // Afficher ou cacher la fenêtre de confirmation
   showDeleteConfirmation = signal(false);

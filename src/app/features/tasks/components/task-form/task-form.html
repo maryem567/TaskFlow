@@ -19,11 +19,19 @@
         placeholder="Saisir le titre de la tâche"
         class="w-full rounded-lg border px-4 py-2 outline-none dark:bg-gray-700 dark:text-white"
         [class.border-red-500]="taskForm.get('title')?.invalid && taskForm.get('title')?.touched"
-        [class.border-gray-300]="!taskForm.get('title')?.invalid || !taskForm.get('title')?.touched"
+        [class.border-green-500]="taskForm.get('title')?.valid && taskForm.get('title')?.touched"
       />
 
       @if (taskForm.get('title')?.hasError('required') && taskForm.get('title')?.touched) {
-        <p class="text-red-500 text-sm mt-1">Le titre est obligatoire.</p>
+        <p class="text-red-500 text-sm mt-1">
+          Le titre est obligatoire.
+        </p>
+      }
+
+      @if (taskForm.get('title')?.hasError('whitespace') && taskForm.get('title')?.touched) {
+        <p class="text-red-500 text-sm mt-1">
+          Le titre ne doit pas contenir uniquement des espaces.
+        </p>
       }
 
       @if (taskForm.get('title')?.hasError('minlength') && taskForm.get('title')?.touched) {
@@ -46,7 +54,7 @@
         placeholder="Décrire la tâche..."
         class="w-full rounded-lg border px-4 py-2 outline-none dark:bg-gray-700 dark:text-white"
         [class.border-red-500]="taskForm.get('description')?.invalid && taskForm.get('description')?.touched"
-        [class.border-gray-300]="!taskForm.get('description')?.invalid || !taskForm.get('description')?.touched"
+        [class.border-green-500]="taskForm.get('description')?.valid && taskForm.get('description')?.touched"
       ></textarea>
 
       @if (taskForm.get('description')?.hasError('maxlength') && taskForm.get('description')?.touched) {
@@ -70,6 +78,7 @@
         formControlName="priority"
         class="w-full rounded-lg border px-4 py-2 dark:bg-gray-700 dark:text-white"
         [class.border-red-500]="taskForm.get('priority')?.invalid && taskForm.get('priority')?.touched"
+        [class.border-green-500]="taskForm.get('priority')?.valid && taskForm.get('priority')?.touched"
       >
         <option value="">Choisir une priorité</option>
 
@@ -79,7 +88,9 @@
       </select>
 
       @if (taskForm.get('priority')?.invalid && taskForm.get('priority')?.touched) {
-        <p class="text-red-500 text-sm mt-1">La priorité est obligatoire.</p>
+        <p class="text-red-500 text-sm mt-1">
+          La priorité est obligatoire.
+        </p>
       }
     </div>
 
@@ -93,6 +104,7 @@
         formControlName="status"
         class="w-full rounded-lg border px-4 py-2 dark:bg-gray-700 dark:text-white"
         [class.border-red-500]="taskForm.get('status')?.invalid && taskForm.get('status')?.touched"
+        [class.border-green-500]="taskForm.get('status')?.valid && taskForm.get('status')?.touched"
       >
         <option value="">Choisir un statut</option>
 
@@ -102,7 +114,9 @@
       </select>
 
       @if (taskForm.get('status')?.invalid && taskForm.get('status')?.touched) {
-        <p class="text-red-500 text-sm mt-1">Le statut est obligatoire.</p>
+        <p class="text-red-500 text-sm mt-1">
+          Le statut est obligatoire.
+        </p>
       }
     </div>
 
@@ -115,13 +129,33 @@
       <input
         type="date"
         formControlName="dueDate"
-        class="w-full rounded-lg border px-4 py-2 dark:bg-gray-700 dark:text-white"
+        [disabled]="taskForm.get('status')?.value === 'Terminé'"
+        class="w-full rounded-lg border px-4 py-2 outline-none dark:bg-gray-700 dark:text-white disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed dark:disabled:bg-gray-600"
         [class.border-red-500]="taskForm.get('dueDate')?.invalid && taskForm.get('dueDate')?.touched"
+        [class.border-green-500]="taskForm.get('dueDate')?.valid && taskForm.get('dueDate')?.touched"
       />
 
-      @if (taskForm.get('dueDate')?.invalid && taskForm.get('dueDate')?.touched) {
+      @if (taskForm.get('status')?.value === 'Terminé') {
+        <p class="text-gray-500 text-sm mt-1">
+          La date est verrouillée car la tâche est terminée.
+        </p>
+      }
+
+      @if (taskForm.get('dueDate')?.hasError('required') && taskForm.get('dueDate')?.touched) {
         <p class="text-red-500 text-sm mt-1">
           La date d'échéance est obligatoire.
+        </p>
+      }
+
+      @if (taskForm.get('dueDate')?.hasError('pastDate') && taskForm.get('dueDate')?.touched) {
+        <p class="text-red-500 text-sm mt-1">
+          La date d'échéance doit être aujourd'hui ou dans le futur.
+        </p>
+      }
+
+      @if (taskForm.get('dueDate')?.hasError('invalidDate') && taskForm.get('dueDate')?.touched) {
+        <p class="text-red-500 text-sm mt-1">
+          La date saisie est invalide.
         </p>
       }
     </div>
@@ -146,27 +180,36 @@
       </select>
     </div>
 
+    <!-- Validation du groupe -->
+    @if (
+      taskForm.hasError('completedTaskWithoutDate') &&
+      (taskForm.get('status')?.touched || taskForm.get('dueDate')?.touched)
+    ) {
+      <p class="text-red-500 text-sm">
+        Une tâche terminée doit avoir une date d'échéance.
+      </p>
+    }
+
     <!-- Boutons -->
     <div class="flex flex-wrap gap-3 pt-3">
 
       <button
         type="submit"
-        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg transition"
+        [disabled]="taskForm.invalid || isSaving()"
+        class="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition"
       >
-        {{ task() ? 'Enregistrer les modifications' : 'Ajouter la tâche' }}
+        @if (isSaving()) {
+          Enregistrement en cours...
+        } @else {
+          {{ task() ? 'Enregistrer les modifications' : 'Ajouter la tâche' }}
+        }
       </button>
 
       <button
         type="button"
-        (click)="taskForm.reset({
-          title: '',
-          description: '',
-          priority: 'Moyenne',
-          status: 'En attente',
-          dueDate: '',
-          assigneeId: null
-        })"
-        class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-6 py-2 rounded-lg transition dark:bg-gray-600 dark:text-white"
+        (click)="resetForm()"
+        [disabled]="isSaving()"
+        class="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 text-gray-800 font-semibold px-6 py-2 rounded-lg transition dark:bg-gray-600 dark:text-white"
       >
         Réinitialiser
       </button>

@@ -165,6 +165,8 @@
 
   <!-- Liste des tâches -->
   <app-task-list
+  [isSavingTask]="isSavingTask()"
+  [taskSaveSuccess]="taskSaveSuccess()"
   [tasks]="project().tasks"
   (taskStatusChange)="onTaskStatusChange($event)"
   (taskDelete)="onTaskDelete($event)"

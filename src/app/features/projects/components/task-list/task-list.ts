@@ -1,5 +1,12 @@
 
-import { Component, input, output, signal, computed } from '@angular/core';
+import {
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  effect
+} from '@angular/core';
 
 import { Task } from '../../models/task.model';
 import { User } from '../../../users/models/user.model';
@@ -16,9 +23,13 @@ import { TaskForm } from '../../../tasks/components/task-form/task-form';
 })
 export class TaskList {
 
+  // Données reçues du parent
   tasks = input.required<Task[]>();
+  isSavingTask = input(false);
+  taskSaveSuccess = input(false);
   showAssignee = input(true);
 
+  // Utilisateurs
   users = signal<User[]>([]);
 
   // Gestion du formulaire
@@ -28,6 +39,7 @@ export class TaskList {
   // Filtre des tâches
   statusFilter = signal<'Toutes' | 'En cours' | 'Terminées'>('Toutes');
 
+  // Filtrage automatique
   filteredTasks = computed(() => {
     const filter = this.statusFilter();
 
@@ -36,28 +48,44 @@ export class TaskList {
     }
 
     if (filter === 'En cours') {
-      return this.tasks().filter(task => task.status === 'En cours');
+      return this.tasks().filter(
+        task => task.status === 'En cours'
+      );
     }
 
-    return this.tasks().filter(task => task.status === 'Terminé');
+    return this.tasks().filter(
+      task => task.status === 'Terminé'
+    );
   });
 
+  // Événement de changement de statut
   taskStatusChange = output<{
     taskId: Task['id'];
     newStatus: Task['status'];
   }>();
 
+  // Événement de suppression
   taskDelete = output<number>();
 
-  // Transmettre une tâche ajoutée ou modifiée
+  // Événement d'ajout ou modification
   taskSaved = output<{
     task: Task;
     isEdit: boolean;
   }>();
 
   constructor(private userService: UserService) {
+
+    // Charger les utilisateurs
     this.userService.getUsers().subscribe(users => {
       this.users.set(users);
+    });
+
+    // Fermer le formulaire après réussite
+    effect(() => {
+      if (this.taskSaveSuccess() && !this.isSavingTask()) {
+        this.showTaskForm.set(false);
+        this.selectedTask.set(null);
+      }
     });
   }
 
@@ -75,6 +103,7 @@ export class TaskList {
 
   // Recevoir les données du formulaire
   onTaskSubmit(task: Task): void {
+
     const isEdit = this.selectedTask() !== null;
 
     this.taskSaved.emit({
@@ -82,16 +111,16 @@ export class TaskList {
       isEdit
     });
 
-    this.showTaskForm.set(false);
-    this.selectedTask.set(null);
+    // Le formulaire reste ouvert pendant l'enregistrement.
   }
 
-  // Fermer le formulaire
+  // Fermer manuellement le formulaire
   onCancelForm(): void {
     this.showTaskForm.set(false);
     this.selectedTask.set(null);
   }
 
+  // Modifier le statut
   onTaskStatusChange(
     taskId: Task['id'],
     newStatus: Task['status']
@@ -102,6 +131,7 @@ export class TaskList {
     });
   }
 
+  // Supprimer une tâche
   onDeleteTask(taskId: number): void {
     this.taskDelete.emit(taskId);
   }

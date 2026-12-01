@@ -15,7 +15,19 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { Task, TaskPriority, TaskStatus } from '../../../projects/models/task.model';
+
+import {
+  noWhitespaceValidator,
+  futureOrTodayValidator,
+  completedTaskDateValidator
+} from '../../validators/task.validators';
+
+import {
+  Task,
+  TaskPriority,
+  TaskStatus
+} from '../../../projects/models/task.model';
+
 import { UserService } from '../../../../core/services/user.service';
 
 @Component({
@@ -30,52 +42,55 @@ export class TaskForm implements OnInit, OnChanges {
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
 
-  // Recevoir une tâche à modifier
   task = input<Task | null>(null);
-
-  // Envoyer les données au composant parent
+  isSaving = input(false);
   taskSubmit = output<Task>();
 
-  // Liste des utilisateurs
   users = this.userService.users;
 
-  // Priorités disponibles
-  priorities: TaskPriority[] = [
-    'Haute',
-    'Moyenne',
-    'Basse'
-  ];
+  priorities: TaskPriority[] = ['Haute', 'Moyenne', 'Basse'];
 
-  // Statuts disponibles
-  statuses: TaskStatus[] = [
-    'En attente',
-    'En cours',
-    'Terminé'
-  ];
+  statuses: TaskStatus[] = ['En attente', 'En cours', 'Terminé'];
 
-  // Construction du formulaire
-  taskForm: FormGroup = this.fb.group({
-    title: ['', [
-      Validators.required,
-      Validators.minLength(3)
-    ]],
+  taskForm: FormGroup = this.fb.group(
+    {
+      title: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(3),
+          noWhitespaceValidator()
+        ]
+      ],
 
-    description: ['', [
-      Validators.maxLength(200)
-    ]],
+      description: ['', [Validators.maxLength(200)]],
 
-    priority: ['Moyenne', Validators.required],
+      priority: ['Moyenne', Validators.required],
 
-    status: ['En attente', Validators.required],
+      status: ['En attente', Validators.required],
 
-    dueDate: ['', Validators.required],
+      dueDate: [
+        '',
+        [
+          Validators.required,
+          futureOrTodayValidator()
+        ]
+      ],
 
-    assigneeId: [null]
-  });
+      assigneeId: [null]
+    },
+    {
+      validators: [completedTaskDateValidator()]
+    }
+  );
 
   ngOnInit(): void {
-    // Récupérer les utilisateurs depuis UserService
     this.userService.getUsers().subscribe();
+
+    // Verrouiller ou déverrouiller la date selon le statut
+    this.taskForm.get('status')?.valueChanges.subscribe(status => {
+      this.updateDueDateState(status);
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -83,7 +98,6 @@ export class TaskForm implements OnInit, OnChanges {
       const currentTask = this.task();
 
       if (currentTask) {
-        // Préremplir le formulaire en mode modification
         this.taskForm.patchValue({
           title: currentTask.title,
           description: currentTask.description ?? '',
@@ -92,21 +106,50 @@ export class TaskForm implements OnInit, OnChanges {
           dueDate: currentTask.dueDate ?? '',
           assigneeId: currentTask.assigneeId ?? null
         });
+
+        this.updateDueDateState(currentTask.status);
+
       } else {
-        this.taskForm.reset({
-          title: '',
-          description: '',
-          priority: 'Moyenne',
-          status: 'En attente',
-          dueDate: '',
-          assigneeId: null
-        });
+        this.taskForm.get('dueDate')?.enable();
+        this.resetForm();
       }
     }
   }
 
-  // Soumettre le formulaire
+  // Gérer la date selon le statut
+  private updateDueDateState(status: TaskStatus): void {
+    const dueDateControl = this.taskForm.get('dueDate');
+
+    if (status === 'Terminé') {
+      dueDateControl?.disable({ emitEvent: false });
+    } else {
+      dueDateControl?.enable({ emitEvent: false });
+    }
+  }
+
+  // Réinitialiser le formulaire
+  resetForm(): void {
+    this.taskForm.reset({
+      title: '',
+      description: '',
+      priority: 'Moyenne',
+      status: 'En attente',
+      dueDate: '',
+      assigneeId: null
+    });
+
+    this.taskForm.get('dueDate')?.enable();
+  }
+
+  // Enregistrer une tâche
   onSubmit(): void {
+
+    // Empêcher une deuxième soumission pendant le chargement
+    if (this.isSaving()) {
+      return;
+    }
+
+    // Vérifier la validité du formulaire
     if (this.taskForm.invalid) {
       this.taskForm.markAllAsTouched();
       return;
@@ -116,8 +159,8 @@ export class TaskForm implements OnInit, OnChanges {
 
     const taskData: Task = {
       id: this.task()?.id ?? Date.now(),
-      title: formValue.title,
-      description: formValue.description || undefined,
+      title: formValue.title.trim(),
+      description: formValue.description?.trim() || undefined,
       priority: formValue.priority,
       status: formValue.status,
       dueDate: formValue.dueDate || undefined,
@@ -126,17 +169,10 @@ export class TaskForm implements OnInit, OnChanges {
 
     console.log('Données de la tâche :', taskData);
 
-    // Transmettre la tâche au composant parent
+    // Envoyer la tâche au composant parent
     this.taskSubmit.emit(taskData);
 
-    // Réinitialiser le formulaire après soumission
-    this.taskForm.reset({
-      title: '',
-      description: '',
-      priority: 'Moyenne',
-      status: 'En attente',
-      dueDate: '',
-      assigneeId: null
-    });
+    // Ne pas réinitialiser ici :
+    // le parent attend la réponse du serveur.
   }
 }

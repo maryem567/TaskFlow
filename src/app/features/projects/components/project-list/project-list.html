@@ -63,6 +63,8 @@
 
             <app-project-card
   [project]="project"
+  [taskSaveSuccess]="taskSaveSuccess()"
+  [isSavingTask]="isSavingTask()"
   (projectSelected)="onProjectSelected($event)"
   (taskStatusChange)="onTaskStatusChange($event)"
   (taskDelete)="onTaskDelete($event)"

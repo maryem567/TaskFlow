@@ -1,6 +1,7 @@
 
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+
 import {
   Observable,
   tap,
@@ -30,7 +31,7 @@ export class ProjectService {
     console.log('ProjectService créé, ID =', this.id);
   }
 
-  // Ajouter un projet dans JSON Server
+  // Ajouter un projet avec POST
   addProject(project: Project): Observable<Project> {
     return this.http.post<Project>(
       'http://localhost:3000/projects',
@@ -50,7 +51,7 @@ export class ProjectService {
     );
   }
 
-  // Récupérer les projets depuis JSON Server
+  // Récupérer les projets avec GET
   getProjects(): Observable<Project[]> {
     this.isLoading.set(true);
     this.error.set(null);
@@ -68,30 +69,30 @@ export class ProjectService {
     );
   }
 
-  // Supprimer un projet dans JSON Server
+  // Supprimer un projet avec DELETE
   deleteProject(projectId: number): Observable<void> {
-  return this.http.delete<void>(
-    `http://localhost:3000/projects/${projectId}`
-  ).pipe(
-    tap(() => {
-      this.projects.update(projects =>
-        projects.filter(
-          project => String(project.id) !== String(projectId)
-        )
-      );
-    }),
-    catchError(err => {
-      this.error.set('Erreur lors de la suppression du projet.');
-      console.error('Erreur lors de la suppression :', err);
-      return throwError(() => err);
-    })
-  );
-}
+    return this.http.delete<void>(
+      `http://localhost:3000/projects/${projectId}`
+    ).pipe(
+      tap(() => {
+        this.projects.update(projects =>
+          projects.filter(
+            project => String(project.id) !== String(projectId)
+          )
+        );
+      }),
+      catchError(err => {
+        this.error.set('Erreur lors de la suppression du projet.');
+        console.error('Erreur lors de la suppression :', err);
+        return throwError(() => err);
+      })
+    );
+  }
 
-  // Modifier un projet dans JSON Server
-  updateProject(project: Project): Observable<Project> {
-    return this.http.put<Project>(
-      `http://localhost:3000/projects/${project.id}`,
+  // Modifier un projet avec PATCH
+  updateProject(id: number, project: Project): Observable<Project> {
+    return this.http.patch<Project>(
+      `http://localhost:3000/projects/${id}`,
       project
     ).pipe(
       tap(updatedProject => {
@@ -110,5 +111,4 @@ export class ProjectService {
       })
     );
   }
-
 }
