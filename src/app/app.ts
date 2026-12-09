@@ -1,9 +1,16 @@
 
-import { Component, signal, inject } from '@angular/core';
-
-import { UserList } from './features/users/components/user-list/user-list';
-import { ProjectList } from './features/projects/components/project-list/project-list';
-import { ViewToggle } from './shared/components/view-toggle/view-toggle';
+import { Component, inject, signal } from '@angular/core';
+import { AuthService } from './core/services/auth';
+import {
+  RouterOutlet,
+  RouterLink,
+  RouterLinkActive,
+  Router,
+  NavigationStart,
+  NavigationEnd,
+  NavigationCancel,
+  NavigationError
+} from '@angular/router';
 
 import { FavoritesService } from './core/services/favorites.service';
 import { ThemeService } from './core/services/theme.service';
@@ -11,25 +18,46 @@ import { NotificationService } from './core/services/notification.service';
 
 @Component({
   selector: 'app-root',
-  imports: [ViewToggle, ProjectList, UserList],
+  standalone: true,
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
 
-  // Service partagé des favoris
+  
   favoritesService = inject(FavoritesService);
-
-  // Service de gestion du thème
   themeService = inject(ThemeService);
-
-  // Service de notifications
   notificationService = inject(NotificationService);
+  authService = inject(AuthService);
+  private router = inject(Router);
 
-  currentView = signal<'task' | 'user'>('task');
+  isNavigating = signal(false);
 
-  onViewChanged(view: 'task' | 'user'): void {
-    this.currentView.set(view);
+  constructor() {
+    this.router.events.subscribe(event => {
+
+      if (event instanceof NavigationStart) {
+        this.isNavigating.set(true);
+      }
+
+      if (event instanceof NavigationEnd) {
+        this.isNavigating.set(false);
+
+        console.log('Navigation réussie :', event.urlAfterRedirects);
+      }
+
+      if (
+        event instanceof NavigationCancel ||
+        event instanceof NavigationError
+      ) {
+        this.isNavigating.set(false);
+      }
+
+    });
   }
-
 }

@@ -1,0 +1,145 @@
+
+<div class="max-w-3xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
+
+  <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">
+    Ajouter une tâche
+  </h1>
+
+  <form #taskForm="ngForm" (ngSubmit)="onSubmit()" class="space-y-5">
+
+    <!-- Titre -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Titre de la tâche *
+      </label>
+
+      <input
+        type="text"
+        name="title"
+        [(ngModel)]="task.title"
+        required
+        #title="ngModel"
+        placeholder="Exemple : Développer la page d'accueil"
+        class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+      />
+
+      @if (title.invalid && title.touched) {
+        <p class="text-red-600 text-sm mt-1">
+          Le titre est obligatoire.
+        </p>
+      }
+    </div>
+
+    <!-- Description -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Description
+      </label>
+
+      <textarea
+        name="description"
+        [(ngModel)]="task.description"
+        rows="3"
+        placeholder="Description de la tâche..."
+        class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+      ></textarea>
+    </div>
+
+    <!-- Priorité -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Priorité
+      </label>
+
+      <select
+        name="priority"
+        [(ngModel)]="task.priority"
+        class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+      >
+        @for (priority of priorities; track priority) {
+          <option [value]="priority">
+            {{ priority }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Statut -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Statut
+      </label>
+
+      <select
+        name="status"
+        [(ngModel)]="task.status"
+        class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+      >
+        @for (status of statuses; track status) {
+          <option [value]="status">
+            {{ status }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Assignation -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Assigner à un utilisateur
+      </label>
+
+      <select
+        name="assigneeId"
+        [(ngModel)]="task.assigneeId"
+        class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+      >
+        <option [ngValue]="undefined">
+          Non assignée
+        </option>
+
+        @for (user of users(); track user.id) {
+          <option [ngValue]="user.id">
+            {{ user.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Date limite -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Date limite
+      </label>
+
+      <input
+        type="date"
+        name="dueDate"
+        [(ngModel)]="task.dueDate"
+        class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+      />
+    </div>
+
+    <!-- Boutons -->
+    <div class="flex flex-wrap gap-3 pt-3">
+
+      <button
+        type="submit"
+        [disabled]="taskForm.invalid"
+        class="px-5 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+      >
+        Ajouter la tâche
+      </button>
+
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-5 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
+      >
+        Annuler
+      </button>
+
+    </div>
+
+  </form>
+</div>

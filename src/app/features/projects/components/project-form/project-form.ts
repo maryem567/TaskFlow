@@ -12,20 +12,18 @@ import { Project, ProjectStatus } from '../../models/project.model';
 })
 export class ProjectForm {
 
-  // Projet à modifier
   projectToEdit = input<Project | null>(null);
 
-  // Événement envoyé au composant parent
   projectSubmit = output<Project>();
 
-  // Liste des statuts
+  unsavedChangesChange = output<boolean>();
+
   statuses: ProjectStatus[] = [
     'En attente',
     'En cours',
     'Terminé'
   ];
 
-  // Projet courant
   project: Project = {
     id: 0,
     name: '',
@@ -36,15 +34,15 @@ export class ProjectForm {
     budget: 0
   };
 
+  private initialProject = '';
+
   constructor() {
     effect(() => {
       const selectedProject = this.projectToEdit();
 
       if (selectedProject) {
-        // Charger les informations du projet à modifier
         this.project = { ...selectedProject };
       } else {
-        // Préparer un formulaire vide pour un nouvel ajout
         this.project = {
           id: 0,
           name: '',
@@ -55,32 +53,39 @@ export class ProjectForm {
           budget: 0
         };
       }
+
+      this.initialProject = JSON.stringify(this.project);
+      this.unsavedChangesChange.emit(false);
     });
   }
 
-  // Ajouter ou modifier un projet
-  onSubmit(form: NgForm): void {
+  onFormChange(): void {
+    const currentProject = JSON.stringify(this.project);
 
+    this.unsavedChangesChange.emit(
+      currentProject !== this.initialProject
+    );
+  }
+
+  onSubmit(form: NgForm): void {
     if (form.invalid) {
       return;
     }
 
-    console.log('Projet enregistré :', this.project);
-
-    // Envoyer le projet au composant parent
     this.projectSubmit.emit({ ...this.project });
   }
 
-  // Réinitialiser le formulaire
-  resetForm(form: NgForm): void {
+  markAsSaved(): void {
+    this.initialProject = JSON.stringify(this.project);
+    this.unsavedChangesChange.emit(false);
+  }
 
+  resetForm(form: NgForm): void {
     const selectedProject = this.projectToEdit();
 
     if (selectedProject) {
-      // Mode modification : restaurer les anciennes informations
       this.project = { ...selectedProject };
     } else {
-      // Mode ajout : vider les champs
       this.project = {
         id: 0,
         name: '',
@@ -91,6 +96,9 @@ export class ProjectForm {
         budget: 0
       };
     }
+
+    this.initialProject = JSON.stringify(this.project);
+    this.unsavedChangesChange.emit(false);
 
     form.resetForm({
       general: {
@@ -104,5 +112,4 @@ export class ProjectForm {
       }
     });
   }
-
 }

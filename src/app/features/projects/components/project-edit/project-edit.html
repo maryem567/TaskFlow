@@ -1,0 +1,46 @@
+
+<div class="max-w-3xl mx-auto">
+
+  <h1 class="text-2xl font-bold mb-6 text-gray-800 dark:text-white">
+    Modifier le projet
+  </h1>
+
+  @if (isLoading()) {
+
+    <p class="text-blue-600 dark:text-blue-400">
+      Chargement du projet...
+    </p>
+
+  } @else if (error()) {
+
+    <p class="text-red-600 dark:text-red-400">
+      {{ error() }}
+    </p>
+
+    <button
+      type="button"
+      (click)="cancelEdit()"
+      class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+    >
+      Retour aux projets
+    </button>
+
+  } @else if (project(); as currentProject) {
+
+    <app-project-form
+      [projectToEdit]="currentProject"
+      (projectSubmit)="onProjectSubmit($event)"
+      (unsavedChangesChange)="onFormChangesChange($event)"
+    />
+
+    <button
+      type="button"
+      (click)="cancelEdit()"
+      class="mt-4 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+    >
+      Annuler
+    </button>
+
+  }
+
+</div>

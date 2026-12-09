@@ -70,7 +70,7 @@ export class ProjectService {
   }
 
   // Supprimer un projet avec DELETE
-  deleteProject(projectId: number): Observable<void> {
+  deleteProject(projectId: string | number): Observable<void> {
     return this.http.delete<void>(
       `http://localhost:3000/projects/${projectId}`
     ).pipe(
@@ -89,8 +89,15 @@ export class ProjectService {
     );
   }
 
+  // Récupérer un projet par son identifiant
+  getProjectById(id: string | number): Observable<Project> {
+    return this.http.get<Project>(
+      `http://localhost:3000/projects/${id}`
+    );
+  }
+
   // Modifier un projet avec PATCH
-  updateProject(id: number, project: Project): Observable<Project> {
+  updateProject(id: string | number, project: Project): Observable<Project> {
     return this.http.patch<Project>(
       `http://localhost:3000/projects/${id}`,
       project

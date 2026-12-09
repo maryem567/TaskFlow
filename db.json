@@ -4,7 +4,7 @@
       "id": "1",
       "name": "Refonte du site web",
       "description": "Nouvelle identité visuelle et nouvelle navigation.",
-      "status": "En cours",
+      "status": "Terminé",
       "startDate": "2026-09-01",
       "budget": 15000,
       "tasks": [
@@ -94,6 +94,24 @@
           "status": "En attente",
           "dueDate": "2026-11-29",
           "assigneeId": "3"
+        },
+        {
+          "id": 1796836836142,
+          "title": "ajouter  une  bhuuuiopouton",
+          "priority": "Moyenne",
+          "status": "En attente",
+          "assigneeId": "1",
+          "dueDate": "2026-12-07",
+          "description": "hjsdklmùzmlskj"
+        },
+        {
+          "id": 1796848416888,
+          "title": "hhhhhhhhhhhhhhhhhhhh",
+          "priority": "Moyenne",
+          "status": "En cours",
+          "assigneeId": "2",
+          "dueDate": "2026-12-18",
+          "description": "fghjklmù"
         }
       ]
     },
@@ -104,6 +122,15 @@
       "status": "En cours",
       "tasks": [],
       "startDate": "2026-11-24",
+      "budget": 5000
+    },
+    {
+      "id": "l6-ZZiy3Fl4",
+      "name": "pageweb",
+      "description": "okkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+      "status": "En cours",
+      "tasks": [],
+      "startDate": "2026-12-25",
       "budget": 5000
     }
   ],

@@ -1,21 +1,26 @@
 
 import { Component, computed, signal, inject } from '@angular/core';
+import {
+  RouterLink,
+  ActivatedRoute,
+  Router
+} from '@angular/router';
 
 import { TaskService } from '../../../../core/services/task.service';
 import { RecentProjectsService } from '../../../../core/services/recent-projects.service';
 import { NotificationService } from '../../../../core/services/notification.service';
-
-import { Project } from '../../models/project.model';
-import { Task } from '../../models/task.model';
-
 import { ProjectService } from '../../../../core/services/project';
+
+import { Task } from '../../models/task.model';
 import { ProjectCard } from '../project-card/project-card';
-import { ProjectForm } from '../project-form/project-form';
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [ProjectCard, ProjectForm],
+  imports: [
+    ProjectCard,
+    RouterLink
+  ],
   templateUrl: './project-list.html',
   styleUrl: './project-list.css'
 })
@@ -27,26 +32,23 @@ export class ProjectList {
   private notificationService = inject(NotificationService);
   private taskService = inject(TaskService);
 
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
   // Données des projets
   projects = this.projectService.projects;
   recentProjects = this.recentProjectsService.recentProjects;
 
-  // Chargement et erreurs des projets
+  // Chargement et erreurs
   isLoading = this.projectService.isLoading;
   error = this.projectService.error;
 
-  // Chargement des tâches
+  // Gestion des tâches
   isSavingTask = signal(false);
-
-  // Résultat de l'enregistrement
   taskSaveSuccess = signal(false);
 
-  // Recherche et formulaire projet
+  // Recherche
   searchTerm = signal('');
-  showProjectForm = signal(false);
-
-  // Projet sélectionné
-  selectedProject = signal<Project | null>(null);
 
   // Filtrer les projets
   filteredProjects = computed(() => {
@@ -63,6 +65,11 @@ export class ProjectList {
       'ID ProjectService dans ProjectList :',
       this.projectService.id
     );
+
+    // Lire le terme de recherche depuis l'URL
+    this.route.queryParamMap.subscribe(params => {
+      this.searchTerm.set(params.get('q') ?? '');
+    });
 
     // Charger les projets
     this.projectService.getProjects().subscribe({
@@ -86,80 +93,21 @@ export class ProjectList {
     });
   }
 
-  // Rechercher un projet
+  // Rechercher un projet et mettre à jour l'URL
   onSearch(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.searchTerm.set(input.value);
-  }
+    const value = input.value;
 
-  // Afficher ou fermer le formulaire projet
-  toggleProjectForm(): void {
-    this.selectedProject.set(null);
-    this.showProjectForm.update(value => !value);
-  }
+    this.searchTerm.set(value);
 
-  // Ajouter ou modifier un projet
-  onProjectSubmit(project: Project): void {
-
-    const projectToUpdate = this.selectedProject();
-
-    if (projectToUpdate) {
-
-      this.projectService.updateProject(
-        projectToUpdate.id,
-        project
-      ).subscribe({
-        next: (updatedProject) => {
-          console.log('Projet modifié avec succès :', updatedProject);
-
-          this.notificationService.showSuccess(
-            'Projet modifié avec succès !'
-          );
-
-          this.selectedProject.set(null);
-          this.showProjectForm.set(false);
-        },
-
-        error: (err) => {
-          console.error('Erreur lors de la modification :', err);
-
-          this.notificationService.showError(
-            'Erreur lors de la modification du projet !'
-          );
-        }
-      });
-
-    } else {
-
-      this.projectService.addProject(project).subscribe({
-        next: (newProject) => {
-          console.log('Projet ajouté avec succès :', newProject);
-
-          this.notificationService.showSuccess(
-            'Projet ajouté avec succès !'
-          );
-
-          this.showProjectForm.set(false);
-        },
-
-        error: (err) => {
-          console.error('Erreur lors de l’ajout :', err);
-
-          this.notificationService.showError(
-            'Erreur lors de l’ajout du projet !'
-          );
-        }
-      });
-    }
-  }
-
-  // Sélectionner un projet à modifier
-  onProjectSelected(project: Project): void {
-
-    this.recentProjectsService.addRecent(project);
-
-    this.selectedProject.set(project);
-    this.showProjectForm.set(true);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        q: value || null
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
   }
 
   // Modifier le statut d'une tâche
@@ -248,7 +196,6 @@ export class ProjectList {
     isEdit: boolean;
   }): void {
 
-    // Réinitialiser les états avant chaque opération
     this.taskSaveSuccess.set(false);
     this.isSavingTask.set(true);
 
@@ -258,8 +205,6 @@ export class ProjectList {
 
     request.subscribe({
       next: () => {
-
-        // Enregistrement réussi
         this.isSavingTask.set(false);
         this.taskSaveSuccess.set(true);
 
@@ -271,8 +216,6 @@ export class ProjectList {
       },
 
       error: (err) => {
-
-        // Enregistrement échoué
         this.isSavingTask.set(false);
         this.taskSaveSuccess.set(false);
 

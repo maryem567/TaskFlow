@@ -1,0 +1,103 @@
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mt-6">
+
+  <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-5">
+    Ajouter un commentaire
+  </h2>
+
+  <form [formGroup]="commentForm" (ngSubmit)="addComment()" class="space-y-4">
+
+    <!-- Auteur -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Nom de l'auteur
+      </label>
+
+      <input
+        type="text"
+        formControlName="author"
+       [appShowError]="commentForm.get('author')"
+        placeholder="Votre nom"
+        class="w-full border rounded-lg p-3 dark:bg-gray-700 dark:text-white"
+      />
+    </div>
+
+    <!-- Email -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Adresse email
+      </label>
+
+      <input
+        type="email"
+        formControlName="email"
+        [appShowError]="commentForm.get('email')"
+        placeholder="exemple@email.com"
+        class="w-full border rounded-lg p-3 dark:bg-gray-700 dark:text-white"
+      />
+
+      @if (commentForm.get('email')?.pending) {
+        <p class="text-blue-600 text-sm mt-1">
+          Vérification de l'adresse email...
+        </p>
+      }
+    </div>
+
+    <!-- Contenu -->
+    <div>
+      <label class="block font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        Commentaire
+      </label>
+
+      <textarea
+        formControlName="content"
+        [appShowError]="commentForm.get('content')"
+        rows="4"
+        placeholder="Écrivez votre commentaire..."
+        class="w-full border rounded-lg p-3 dark:bg-gray-700 dark:text-white"
+      ></textarea>
+    </div>
+
+    <!-- Bouton -->
+    <button
+      type="submit"
+      [disabled]="commentForm.invalid || commentForm.pending"
+      class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+    >
+      Ajouter le commentaire
+    </button>
+
+  </form>
+
+  <!-- Liste des commentaires -->
+  <div class="mt-8">
+
+    <h3 class="font-bold text-lg text-gray-800 dark:text-white mb-4">
+      Commentaires ({{ comments().length }})
+    </h3>
+
+    @for (comment of comments(); track $index) {
+      <div class="border-b dark:border-gray-600 py-3">
+
+        <p class="font-semibold text-gray-800 dark:text-white">
+          {{ comment.author }}
+        </p>
+
+        <p class="text-sm text-gray-500">
+          {{ comment.email }}
+        </p>
+
+        <p class="text-gray-700 dark:text-gray-300 mt-2">
+          {{ comment.content }}
+        </p>
+
+      </div>
+    } @empty {
+      <p class="text-gray-500">
+        Aucun commentaire pour le moment.
+      </p>
+    }
+
+  </div>
+
+</div>

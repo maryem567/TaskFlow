@@ -1,6 +1,7 @@
 
 import { Component, input, output, computed, inject, signal } from '@angular/core';
-import { FavoritesService } from '../../../../core/services/favorites.service';
+import { RouterLink } from '@angular/router';
+
 import {
   UpperCasePipe,
   DatePipe,
@@ -8,10 +9,10 @@ import {
   PercentPipe,
   DecimalPipe,
   KeyValuePipe,
-  SlicePipe,
   NgStyle
 } from '@angular/common';
 
+import { FavoritesService } from '../../../../core/services/favorites.service';
 import { Project } from '../../models/project.model';
 import { Task } from '../../models/task.model';
 import { TaskList } from '../task-list/task-list';
@@ -20,6 +21,7 @@ import { TaskList } from '../task-list/task-list';
   selector: 'app-project-card',
   standalone: true,
   imports: [
+    RouterLink,
     TaskList,
     UpperCasePipe,
     DatePipe,
@@ -38,7 +40,6 @@ export class ProjectCard {
   isSavingTask = input(false);
   taskSaveSuccess = input(false);
 
-  // Afficher ou cacher la fenêtre de confirmation
   showDeleteConfirmation = signal(false);
 
   completedTaskCount = computed(() =>
@@ -47,20 +48,16 @@ export class ProjectCard {
     ).length
   );
 
-  projectSelected = output<Project>();
   projectDelete = output<number>();
 
-  // Ouvrir la fenêtre de confirmation
   onDeleteProject(): void {
     this.showDeleteConfirmation.set(true);
   }
 
-  // Annuler la suppression
   cancelDelete(): void {
     this.showDeleteConfirmation.set(false);
   }
 
-  // Confirmer la suppression
   confirmDelete(): void {
     this.projectDelete.emit(this.project().id);
     this.showDeleteConfirmation.set(false);
@@ -76,21 +73,18 @@ export class ProjectCard {
     projectId: number;
     taskId: number;
   }>();
+
   taskSaved = output<{
-  projectId: number;
-  task: Task;
-  isEdit: boolean;
-}>();
+    projectId: number;
+    task: Task;
+    isEdit: boolean;
+  }>();
 
   onTaskDelete(taskId: number): void {
     this.taskDelete.emit({
       projectId: this.project().id,
-      taskId: taskId
+      taskId
     });
-  }
-
-  selectProject(): void {
-    this.projectSelected.emit(this.project());
   }
 
   onTaskStatusChange(event: {
@@ -141,16 +135,17 @@ export class ProjectCard {
   toggleFavorite(): void {
     this.favoritesService.toggle(this.project().id);
   }
+
   onTaskSaved(event: {
-  task: Task;
-  isEdit: boolean;
-}): void {
-  this.taskSaved.emit({
-    projectId: this.project().id,
-    task: event.task,
-    isEdit: event.isEdit
-  });
-}
+    task: Task;
+    isEdit: boolean;
+  }): void {
+    this.taskSaved.emit({
+      projectId: this.project().id,
+      task: event.task,
+      isEdit: event.isEdit
+    });
+  }
 
   priorityOrder = (
     a: { key: string; value: number },

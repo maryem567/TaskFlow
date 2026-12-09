@@ -1,0 +1,139 @@
+
+<div class="max-w-3xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mt-6">
+
+  @if (isLoading()) {
+    <p class="text-blue-600 dark:text-blue-400">
+      Chargement de la tâche...
+    </p>
+  }
+
+  @else if (error()) {
+    <div class="text-red-600 bg-red-100 p-4 rounded-lg">
+      {{ error() }}
+    </div>
+
+    <button
+      type="button"
+      (click)="cancel()"
+      class="mt-4 px-4 py-2 bg-gray-600 text-white rounded-lg"
+    >
+      Retour au projet
+    </button>
+  }
+
+  @else if (task(); as t) {
+
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">
+      Modifier la tâche
+    </h1>
+
+    <form (ngSubmit)="onSubmit()" #taskForm="ngForm" class="space-y-5">
+
+      <!-- Titre -->
+      <div>
+        <label class="block font-semibold mb-2 text-gray-700 dark:text-gray-200">
+          Titre *
+        </label>
+
+        <input
+          type="text"
+          name="title"
+          [(ngModel)]="t.title"
+          required
+          #title="ngModel"
+          class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+        />
+
+        @if (title.invalid && title.touched) {
+          <p class="text-red-600 text-sm mt-1">
+            Le titre est obligatoire.
+          </p>
+        }
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block font-semibold mb-2 text-gray-700 dark:text-gray-200">
+          Description
+        </label>
+
+        <textarea
+          name="description"
+          [(ngModel)]="t.description"
+          rows="3"
+          class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+        ></textarea>
+      </div>
+
+      <!-- Priorité -->
+      <div>
+        <label class="block font-semibold mb-2 text-gray-700 dark:text-gray-200">
+          Priorité
+        </label>
+
+        <select
+          name="priority"
+          [(ngModel)]="t.priority"
+          class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+        >
+          @for (priority of priorities; track priority) {
+            <option [value]="priority">{{ priority }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Statut -->
+      <div>
+        <label class="block font-semibold mb-2 text-gray-700 dark:text-gray-200">
+          Statut
+        </label>
+
+        <select
+          name="status"
+          [(ngModel)]="t.status"
+          class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+        >
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Date limite -->
+      <div>
+        <label class="block font-semibold mb-2 text-gray-700 dark:text-gray-200">
+          Date limite
+        </label>
+
+        <input
+          type="date"
+          name="dueDate"
+          [(ngModel)]="t.dueDate"
+          class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white"
+        />
+      </div>
+
+      <!-- Boutons -->
+      <div class="flex flex-wrap gap-3">
+
+        <button
+          type="submit"
+          [disabled]="taskForm.invalid"
+          class="px-5 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+        >
+          Enregistrer les modifications
+        </button>
+
+        <button
+          type="button"
+          (click)="cancel()"
+          class="px-5 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
+        >
+          Annuler
+        </button>
+
+      </div>
+
+    </form>
+  }
+</div>

@@ -15,29 +15,19 @@
       <!-- Partie principale -->
       <div class="lg:col-span-3">
 
-        <!-- Bouton ajouter -->
-        <button
-          type="button"
-          (click)="toggleProjectForm()"
-          class="bg-blue-600 text-white px-5 py-3 rounded-lg mb-6 hover:bg-blue-700"
+        <!-- Bouton ajouter un projet -->
+        <a
+          routerLink="/projects/new"
+          class="inline-block bg-blue-600 text-white px-5 py-3 rounded-lg mb-6 hover:bg-blue-700"
         >
-          {{ showProjectForm() ? 'Fermer le formulaire' : '+ Ajouter un projet' }}
-        </button>
-
-        <!-- Formulaire -->
-        @if (showProjectForm()) {
-          <div class="mb-8">
-            <app-project-form
-              [projectToEdit]="selectedProject()"
-              (projectSubmit)="onProjectSubmit($event)"
-            />
-          </div>
-        }
+          + Ajouter un projet
+        </a>
 
         <!-- Recherche -->
         <input
           type="text"
           placeholder="Rechercher un projet..."
+          [value]="searchTerm()"
           (input)="onSearch($event)"
           class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg mb-6 bg-white dark:bg-gray-800 text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
@@ -62,15 +52,22 @@
           @for (project of filteredProjects(); track project.id) {
 
             <app-project-card
-  [project]="project"
-  [taskSaveSuccess]="taskSaveSuccess()"
-  [isSavingTask]="isSavingTask()"
-  (projectSelected)="onProjectSelected($event)"
-  (taskStatusChange)="onTaskStatusChange($event)"
-  (taskDelete)="onTaskDelete($event)"
-  (projectDelete)="onProjectDelete($event)"
-  (taskSaved)="onTaskSaved($event)"
-/>
+              [project]="project"
+              [taskSaveSuccess]="taskSaveSuccess()"
+              [isSavingTask]="isSavingTask()"
+              (taskStatusChange)="onTaskStatusChange($event)"
+              (taskDelete)="onTaskDelete($event)"
+              (projectDelete)="onProjectDelete($event)"
+              (taskSaved)="onTaskSaved($event)"
+            />
+
+          } @empty {
+
+            @if (!isLoading()) {
+              <p class="text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-lg p-5">
+                Aucun projet trouvé.
+              </p>
+            }
 
           }
 

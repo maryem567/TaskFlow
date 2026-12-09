@@ -1,3 +1,4 @@
+
 <div class="border-t border-gray-200 pt-4 mt-4">
 
   <div class="flex justify-between items-center mb-3">
@@ -14,12 +15,13 @@
 
   <app-task-list
     [tasks]="tasks() | slice:0:3"
+    [projectId]="project().id"
     [showAssignee]="false"
     (taskStatusChange)="taskStatusChange.emit({
       projectId: project().id,
       taskId: $event.taskId,
       newStatus: $event.newStatus
-  })"
-/>
+    })"
+  />
 
 </div>

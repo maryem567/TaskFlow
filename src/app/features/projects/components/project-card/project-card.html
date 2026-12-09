@@ -11,17 +11,26 @@
     {{ project().description }}
   </p>
 
-  <!-- Boutons Modifier, Supprimer et Favoris -->
+  <!-- Boutons Détail, Modifier, Supprimer et Favoris -->
   <div class="flex flex-wrap gap-2 mt-4">
 
-    <button
-      type="button"
-      (click)="selectProject()"
-      class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600"
+    <!-- Voir le détail -->
+    <a
+      [routerLink]="['/projects', project().id]"
+      class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+    >
+      Voir le détail
+    </a>
+
+    <!-- Modifier le projet -->
+    <a
+      [routerLink]="['/projects', project().id, 'edit']"
+      class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
     >
       Modifier le projet
-    </button>
+    </a>
 
+    <!-- Supprimer le projet -->
     <button
       type="button"
       (click)="onDeleteProject()"
@@ -50,6 +59,7 @@
       <p class="text-sm text-gray-500 dark:text-gray-400">
         Date de début
       </p>
+
       <p class="font-medium text-gray-900 dark:text-white">
         {{ project().startDate | date:'dd MMMM yyyy' }}
       </p>
@@ -60,6 +70,7 @@
       <p class="text-sm text-gray-500 dark:text-gray-400">
         Budget
       </p>
+
       <p class="font-medium text-gray-900 dark:text-white">
         {{ project().budget | currency:'TND':'symbol':'1.2-2' }}
       </p>
@@ -165,17 +176,18 @@
 
   <!-- Liste des tâches -->
   <app-task-list
-  [isSavingTask]="isSavingTask()"
-  [taskSaveSuccess]="taskSaveSuccess()"
-  [tasks]="project().tasks"
-  (taskStatusChange)="onTaskStatusChange($event)"
-  (taskDelete)="onTaskDelete($event)"
-  (taskSaved)="onTaskSaved($event)"
-/>
+    [isSavingTask]="isSavingTask()"
+    [taskSaveSuccess]="taskSaveSuccess()"
+    [tasks]="project().tasks"
+    [projectId]="project().id"
+    (taskStatusChange)="onTaskStatusChange($event)"
+    (taskDelete)="onTaskDelete($event)"
+    (taskSaved)="onTaskSaved($event)"
+  />
 
 </div>
 
-<!-- Fenêtre personnalisée de confirmation de suppression -->
+<!-- Fenêtre de confirmation de suppression -->
 @if (showDeleteConfirmation()) {
 
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">

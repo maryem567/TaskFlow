@@ -7,6 +7,7 @@ import {
   computed,
   effect
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { Task } from '../../models/task.model';
 import { User } from '../../../users/models/user.model';
@@ -17,7 +18,7 @@ import { TaskForm } from '../../../tasks/components/task-form/task-form';
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [TaskItem, TaskForm],
+ imports: [TaskItem, TaskForm, RouterLink],
   templateUrl: './task-list.html',
   styleUrl: './task-list.css'
 })
@@ -25,6 +26,7 @@ export class TaskList {
 
   // Données reçues du parent
   tasks = input.required<Task[]>();
+  projectId = input.required<number>();
   isSavingTask = input(false);
   taskSaveSuccess = input(false);
   showAssignee = input(true);
